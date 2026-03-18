@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico y resolución de problemas en redes Cisco</title>
+<style>
+  :root {
+    --cisco-blue: #1b6ca8;
+    --cisco-dark: #003a6b;
+    --cisco-light: #e8f4fc;
+    --accent: #00bceb;
+    --success: #2e7d32;
+    --success-bg: #e8f5e9;
+    --warning: #e65100;
+    --warning-bg: #fff3e0;
+    --info: #1565c0;
+    --info-bg: #e3f2fd;
+    --code-bg: #1e1e2e;
+    --code-fg: #cdd6f4;
+    --border: #d0e4f7;
+    --text: #1a1a2e;
+    --text-light: #546e7a;
+    --sidebar-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #f5f8fc;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  nav {
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--cisco-dark);
+    color: #cfe8ff;
+    position: fixed;
+    top: 0; left: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 40px;
+  }
+
+  .nav-header {
+    background: var(--cisco-blue);
+    padding: 20px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #fff;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .nav-header span { display: block; font-size: 10px; font-weight: 400; opacity: .7; margin-top: 3px; text-transform: none; letter-spacing: 0; }
+
+  nav ul { list-style: none; padding: 12px 0; }
+  nav ul li a {
+    display: block;
+    padding: 7px 16px 7px 20px;
+    color: #a8ccef;
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  nav ul li a:hover {
+    color: #fff;
+    background: rgba(255,255,255,.07);
+    border-left-color: var(--accent);
+  }
+  nav ul li.section-title {
+    padding: 14px 16px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #4d87b8;
+  }
+  nav ul li a .badge {
+    display: inline-block;
+    background: var(--cisco-blue);
+    color: #fff;
+    border-radius: 3px;
+    font-size: 10px;
+    padding: 1px 5px;
+    margin-right: 6px;
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: var(--sidebar-w);
+    max-width: 920px;
+    padding: 40px 48px 80px;
+    width: 100%;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--cisco-dark) 0%, var(--cisco-blue) 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 40px 44px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+  }
+  .hero h1 { font-size: 26px; font-weight: 800; line-height: 1.3; margin-bottom: 10px; }
+  .hero .subtitle { font-size: 14px; opacity: .8; }
+  .hero .tags { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero .tag {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    scroll-margin-top: 20px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--cisco-light);
+  }
+  .section-num {
+    background: var(--cisco-blue);
+    color: #fff;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .section-num.intro { background: var(--cisco-dark); font-size: 13px; }
+  .section h2 { font-size: 19px; color: var(--cisco-dark); font-weight: 700; margin: 0; }
+  .section h2 small { display: block; font-size: 12px; color: var(--text-light); font-weight: 400; margin-top: 1px; }
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cisco-blue);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin: 24px 0 10px;
+  }
+  h3:first-child { margin-top: 0; }
+
+  p { margin-bottom: 12px; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--cisco-dark); }
+
+  /* ── CODE ── */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 18px 20px;
+    font-size: 12.5px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    overflow-x: auto;
+    margin: 12px 0;
+    line-height: 1.6;
+    position: relative;
+  }
+  pre::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 10px;
+    color: #6c7086;
+    font-family: 'Segoe UI', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    background: #eef4fb;
+    color: var(--cisco-dark);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* Syntax coloring */
+  .kw { color: #89b4fa; }
+  .val { color: #a6e3a1; }
+  .cmt { color: #6c7086; font-style: italic; }
+  .cmd { color: #f38ba8; }
+  .ok  { color: #a6e3a1; }
+  .err { color: #f38ba8; }
+  .num { color: #fab387; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { background: var(--cisco-blue); color: #fff; }
+  thead th { padding: 10px 14px; text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+  tbody tr { border-bottom: 1px solid #edf2f7; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:nth-child(even) { background: #f7fafd; }
+  tbody td { padding: 9px 14px; vertical-align: top; }
+  td code { font-size: 11.5px; }
+
+  /* ── CALLOUTS ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .callout .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout.info    { background: var(--info-bg);    border-left: 4px solid var(--info); }
+  .callout.tip     { background: var(--success-bg); border-left: 4px solid var(--success); }
+  .callout.warning { background: var(--warning-bg); border-left: 4px solid var(--warning); }
+  .callout p { margin: 0; }
+  .callout strong { display: block; margin-bottom: 3px; }
+
+  /* ── STATUS BADGES ── */
+  .badge-ok  { background: #e8f5e9; color: #2e7d32; padding: 1px 7px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-err { background: #fce4ec; color: #c62828; padding: 1px 7px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-neu { background: #e3f2fd; color: #1565c0; padding: 1px 7px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+
+  /* ── TOPOLOGY ── */
+  .topology {
+    background: var(--code-bg);
+    color: #cdd6f4;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 13px;
+    white-space: pre;
+    border-radius: 8px;
+    padding: 20px 24px;
+    line-height: 2;
+    margin: 12px 0;
+  }
+  .topology .node { color: #89b4fa; font-weight: 700; }
+  .topology .arrow { color: #6c7086; }
+  .topology .label { color: #a6e3a1; font-size: 11px; }
+
+  /* ── OSI TABLE ── */
+  .osi-table table { font-size: 14px; }
+  .osi-table tbody td:first-child { font-weight: 700; color: var(--cisco-blue); text-align: center; font-size: 20px; }
+  .osi-table tbody td:nth-child(2) { font-weight: 600; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 5px 0 5px 28px; position: relative; font-size: 14px; }
+  .checklist li::before { content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700; }
+
+  /* ── STEP LIST ── */
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li {
+    counter-increment: step;
+    padding: 10px 14px 10px 48px;
+    margin-bottom: 6px;
+    background: var(--cisco-light);
+    border-radius: 6px;
+    position: relative;
+    font-size: 14px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 14px;
+    background: var(--cisco-blue);
+    color: #fff;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    top: 50%; transform: translateY(-50%);
+  }
+
+  /* ── COMMAND CHIP ── */
+  .cmd-chip {
+    display: inline-block;
+    background: var(--cisco-dark);
+    color: var(--accent);
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin: 2px;
+  }
+
+  /* ── TWO-COL ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+  .two-col .box {
+    background: var(--cisco-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .two-col .box h4 { font-size: 13px; color: var(--cisco-dark); margin-bottom: 8px; font-weight: 700; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 40px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav>
+  <div class="nav-header">
+    Diagnóstico de redes Cisco
+    <span>Guía práctica — Packet Tracer</span>
+  </div>
+  <ul>
+    <li class="section-title">Introducción</li>
+    <li><a href="#intro"><span class="badge">0</span>Metodología OSI</a></li>
+    <li><a href="#paso0"><span class="badge">0</span>Leer la red (CDP)</a></li>
+
+    <li class="section-title">Capa física</li>
+    <li><a href="#fisica"><span class="badge">1</span>Interfaces y estado</a></li>
+
+    <li class="section-title">Capa de enlace</li>
+    <li><a href="#etherchannel"><span class="badge">2</span>EtherChannel</a></li>
+    <li><a href="#stp"><span class="badge">3</span>Spanning Tree (STP)</a></li>
+    <li><a href="#vlans"><span class="badge">4</span>VLANs y Trunks</a></li>
+
+    <li class="section-title">Capa de red</li>
+    <li><a href="#hsrp"><span class="badge">5</span>HSRP</a></li>
+    <li><a href="#l3"><span class="badge">6</span>Switch multicapa L3</a></li>
+    <li><a href="#dhcp"><span class="badge">7</span>DHCP</a></li>
+
+    <li class="section-title">Verificación</li>
+    <li><a href="#verificacion"><span class="badge">8</span>Conectividad final</a></li>
+    <li><a href="#resumen">Tablas de referencia</a></li>
+  </ul>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Diagnóstico y resolución de problemas en redes Cisco</h1>
+    <p class="subtitle">Guía práctica con Packet Tracer</p>
+    <p style="font-size:13px; opacity:.6; margin-top:6px;">Javier Piay &mdash; marzo 2026</p>
+    <div class="tags">
+      <span class="tag">EtherChannel</span>
+      <span class="tag">STP / PVST</span>
+      <span class="tag">VLANs &amp; Trunks</span>
+      <span class="tag">HSRP</span>
+      <span class="tag">DHCP</span>
+      <span class="tag">Enrutamiento inter-VLAN</span>
+    </div>
+  </div>
+
+  <!-- METODOLOGÍA -->
+  <div class="section" id="intro">
+    <div class="section-header">
+      <div class="section-num intro">OSI</div>
+      <h2>Metodología: diagnóstico de abajo hacia arriba<small>Cómo enfrentarse a una red que no funciona</small></h2>
+    </div>
+
+    <p>Esta guía te enseña a <strong>enfrentarte a una red que no funciona</strong>, entender qué está pasando y corregirlo. Cada sección explica <strong>qué es</strong> una tecnología, <strong>para qué sirve</strong> y <strong>cómo se diagnostica y configura</strong> en Packet Tracer.</p>
+
+    <div class="callout info">
+      <span class="icon">💡</span>
+      <p><strong>Regla fundamental</strong> El error más común es intentar arreglar capas superiores cuando el problema está en la capa física. Empieza siempre por la capa más baja y sube. No configures DHCP si STP no está activo.</p>
+    </div>
+
+    <h3>Orden de diagnóstico</h3>
+    <div class="table-wrap osi-table">
+      <table>
+        <thead><tr><th>Paso</th><th>Capa OSI</th><th>Qué verificas</th><th>Tecnologías</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Física</td><td>Interfaces up/up, IPs asignadas</td><td><code>show ip interface brief</code></td></tr>
+          <tr><td>2</td><td>Enlace de datos</td><td>EtherChannel, STP, VLANs, Trunks</td><td>EtherChannel · STP/PVST · 802.1q</td></tr>
+          <tr><td>3</td><td>Red</td><td>Redundancia de gateway, DHCP, enrutamiento</td><td>HSRP · DHCP · ip routing</td></tr>
+          <tr><td>4</td><td>Verificación</td><td>Ping entre VLANs, conectividad extremo a extremo</td><td>ping · TTL · show ip dhcp binding</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Red de referencia</h3>
+    <div class="topology">
+<span class="node">              Internet</span>
+<span class="arrow">                  |</span>
+<span class="node">               RT-ISP</span>
+<span class="arrow">              /       \</span>
+<span class="node">       RT-EXT_01     RT-EXT_02</span>   <span class="label">← Redundancia HSRP (VIP: 172.16.0.4)</span>
+<span class="arrow">            \         /</span>
+<span class="node">             SW-CORE</span>              <span class="label">← Switch L3: inter-VLAN + DHCP</span>
+<span class="arrow">           /    |    \</span>
+<span class="node"> SW-ACC_00  SW-ACC_01  SW-ACC_02</span>  <span class="label">← Switches L2 (EtherChannel)</span>
+    </div>
+    <p>Los switches de acceso conectan a SW-CORE mediante <strong>EtherChannel</strong> (dos cables físicos = un enlace lógico). La red tiene cuatro VLANs de usuarios y una VLAN de infraestructura. Los hosts obtienen IP por <strong>DHCP</strong> desde SW-CORE.</p>
+  </div>
+
+  <!-- PASO 0: CDP -->
+  <div class="section" id="paso0">
+    <div class="section-header">
+      <div class="section-num intro">CDP</div>
+      <h2>Paso 0 — Leer la red antes de tocar nada<small>Identificar topología, dispositivos y conexiones</small></h2>
+    </div>
+
+    <p>Antes de ejecutar ningún comando, observa el diagrama de Packet Tracer e identifica qué dispositivos hay, qué cables conectan qué puertos y qué dispositivos ya tienen configuración.</p>
+
+    <h3>Descubrir la topología con CDP</h3>
+    <p><strong>CDP</strong> (Cisco Discovery Protocol) es un protocolo propietario de Cisco que intercambia información entre dispositivos <em>directamente conectados</em>. Es la herramienta más útil para saber qué interfaz conecta con qué vecino.</p>
+
+    <pre data-label="Diagnóstico"><span class="cmd">show cdp neighbors</span></pre>
+
+    <pre data-label="Ejemplo — SW-CORE">Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+<span class="ok">RT-EXT_01</span>        Gig 1/1/1          178         R         C2900     Gig 1/0
+<span class="ok">RT-EXT_02</span>        Gig 1/1/2          178         R         C2900     Gig 2/0
+<span class="ok">SW-ACCESS_00</span>     Gig 1/0/5          178         S         C3650     Gig 5/1
+<span class="ok">SW-ACCESS_00</span>     Gig 1/0/6          178         S         C3650     Gig 6/1
+<span class="ok">SW-ACCESS_01</span>     Gig 1/0/3          178         S         C3650     Gig 3/1
+<span class="ok">SW-ACCESS_02</span>     Gig 1/0/1          178         S         C3650     Gig 1/1</pre>
+
+    <div class="callout tip">
+      <span class="icon">📖</span>
+      <p>Cada línea te dice: <strong>por mi interfaz</strong> <code>Local Intrfce</code> estoy conectado al dispositivo <code>Device ID</code> que usa su interfaz <code>Port ID</code>. Usa esta información para identificar qué puertos van en el mismo EtherChannel.</p>
+    </div>
+  </div>
+
+  <!-- 1. CAPA FÍSICA -->
+  <div class="section" id="fisica">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>Capa física — Interfaces y direccionamiento<small>Verificar que las interfaces están activas y tienen IP</small></h2>
+    </div>
+
+    <p>La capa física es la base de todo. Si una interfaz está caída o sin IP, nada funcionará por encima.</p>
+
+    <h3>Comando de diagnóstico</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show ip interface brief</span></pre>
+
+    <pre data-label="Resultado correcto — RT-EXT_01">Interface              IP-Address      OK? Method Status    Protocol
+<span class="ok">GigabitEthernet1/0</span>     172.16.0.1      YES manual <span class="ok">up        up</span>
+<span class="ok">Serial3/0</span>              10.0.0.2        YES manual <span class="ok">up        up</span></pre>
+
+    <h3>Cómo interpretar la tabla</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Columna</th><th>Qué significa</th></tr></thead>
+        <tbody>
+          <tr><td><code>IP-Address</code></td><td><code>unassigned</code> = no tiene IP configurada</td></tr>
+          <tr><td><code>Status</code></td><td>Estado físico: <code>up</code> = cable conectado · <code>down</code> = sin cable o apagada</td></tr>
+          <tr><td><code>Protocol</code></td><td>Estado lógico: <code>up</code> = protocolo activo · <code>down</code> = problema de configuración</td></tr>
+          <tr><td><code>Method</code></td><td><code>manual</code> = IP estática · <code>DHCP</code> = asignada automáticamente</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Estados posibles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Status / Protocol</th><th>Diagnóstico</th><th>Acción</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge-ok">up / up</span></td><td>Todo correcto</td><td>Ninguna</td></tr>
+          <tr><td><span class="badge-err">up / down</span></td><td>Problema de configuración</td><td>Verificar encapsulación, VLAN, protocolo</td></tr>
+          <tr><td><span class="badge-err">down / down</span></td><td>Sin cable o interfaz apagada</td><td>Verificar cableado o ejecutar <code>no shutdown</code></td></tr>
+          <tr><td><span class="badge-err">admin down</span></td><td>Apagada manualmente</td><td><code>no shutdown</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Configuración básica de una interfaz</h3>
+    <pre data-label="Router">conf t
+interface GigabitEthernet1/0
+ ip address 172.16.0.1 255.255.255.248
+ no shutdown
+end</pre>
+
+    <div class="callout info">
+      <span class="icon">ℹ️</span>
+      <p><strong>¿Para qué sirve <code>no shutdown</code>?</strong> Por defecto, las interfaces de los routers vienen desactivadas. Los switches L2 las tienen activas por defecto.</p>
+    </div>
+  </div>
+
+  <!-- 2. ETHERCHANNEL -->
+  <div class="section" id="etherchannel">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>EtherChannel — Agregación de enlaces<small>Agrupar cables físicos en un único enlace lógico</small></h2>
+    </div>
+
+    <p>EtherChannel agrupa <strong>dos o más cables físicos</strong> entre dos switches en un único enlace lógico llamado <strong>Port-channel (Po)</strong>. Para el switch, ese grupo de cables es una sola interfaz.</p>
+
+    <div class="two-col">
+      <div class="box">
+        <h4>¿Para qué sirve?</h4>
+        <ul class="checklist">
+          <li>Más ancho de banda: 2 cables × 1 Gbps = 2 Gbps</li>
+          <li>Redundancia: si un cable falla, el otro sigue</li>
+          <li>Sin bucles STP: el switch lo ve como un único enlace</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Protocolos disponibles</h4>
+        <ul class="checklist">
+          <li><strong>LACP</strong> — IEEE 802.3ad (estándar abierto)</li>
+          <li><strong>PAgP</strong> — Cisco (propietario)</li>
+          <li>Modos: active/passive (LACP) · desirable/auto (PAgP)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Reglas de negociación</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Extremo A</th><th>Extremo B</th><th>¿Se forma?</th></tr></thead>
+        <tbody>
+          <tr><td>LACP <code>active</code></td><td>LACP <code>passive</code></td><td><span class="badge-ok">Sí</span></td></tr>
+          <tr><td>LACP <code>active</code></td><td>LACP <code>active</code></td><td><span class="badge-ok">Sí</span></td></tr>
+          <tr><td>LACP <code>passive</code></td><td>LACP <code>passive</code></td><td><span class="badge-err">No</span></td></tr>
+          <tr><td>PAgP <code>desirable</code></td><td>PAgP <code>auto</code></td><td><span class="badge-ok">Sí</span></td></tr>
+          <tr><td>PAgP <code>desirable</code></td><td>PAgP <code>desirable</code></td><td><span class="badge-ok">Sí</span></td></tr>
+          <tr><td>PAgP <code>auto</code></td><td>PAgP <code>auto</code></td><td><span class="badge-err">No</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Comando de diagnóstico</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show etherchannel summary</span></pre>
+
+    <pre data-label="Resultado con errores">Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+1      Po1<span class="err">(SD)</span>           LACP   Gig1/0/1<span class="err">(I)</span> Gig1/0/2<span class="err">(I)</span>
+2      Po2<span class="ok">(SU)</span>           LACP   Gig1/0/3<span class="ok">(P)</span> Gig1/0/4<span class="ok">(P)</span></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Código</th><th>Significa</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td><code>SU</code></td><td>Switch layer, Used — port-channel activo</td><td><span class="badge-ok">Correcto</span></td></tr>
+          <tr><td><code>SD</code></td><td>Switch layer, Down — port-channel caído</td><td><span class="badge-err">Error</span></td></tr>
+          <tr><td><code>(P)</code></td><td>Puerto en el port-channel y funcionando</td><td><span class="badge-ok">Correcto</span></td></tr>
+          <tr><td><code>(I)</code></td><td>Puerto Individual — no entró en el EtherChannel</td><td><span class="badge-err">Error</span></td></tr>
+          <tr><td><code>(D)</code></td><td>Puerto Down</td><td><span class="badge-err">Error</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Configuración — LACP (core → acceso)</h3>
+    <pre data-label="SW-CORE — LACP active">conf t
+interface range GigabitEthernet1/0/1, GigabitEthernet1/0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,99
+ channel-protocol lacp
+ channel-group 1 mode <span class="kw">active</span>
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,99
+end</pre>
+
+    <pre data-label="SW-ACCESS_02 — LACP passive">conf t
+interface range GigabitEthernet1/1, GigabitEthernet2/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,99
+ channel-protocol lacp
+ channel-group 1 mode <span class="kw">passive</span>
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,99
+end</pre>
+
+    <h3>Configuración — PAgP (entre switches de acceso)</h3>
+    <pre data-label="SW-ACCESS_01 — PAgP desirable"><span class="cmt">! SW-ACCESS_01 (inicia la negociación):</span>
+interface range GigabitEthernet0/1, GigabitEthernet9/1
+ channel-protocol pagp
+ channel-group 4 mode <span class="kw">desirable</span></pre>
+
+    <pre data-label="SW-ACCESS_00 — PAgP auto"><span class="cmt">! SW-ACCESS_00 (responde):</span>
+interface range GigabitEthernet0/1, GigabitEthernet9/1
+ channel-protocol pagp
+ channel-group 2 mode <span class="kw">auto</span></pre>
+
+    <div class="callout warning">
+      <span class="icon">⚠️</span>
+      <p><strong>Importante:</strong> configura siempre el mismo número de interfaces en ambos extremos, con el mismo modo trunk y las mismas VLANs. Cualquier diferencia evitará que el EtherChannel se forme.</p>
+    </div>
+
+    <h3>Verificación post-configuración</h3>
+    <pre data-label="Resultado correcto — SW-CORE">1      Po1<span class="ok">(SU)</span>  LACP  Gig1/0/1<span class="ok">(P)</span> Gig1/0/2<span class="ok">(P)</span>
+2      Po2<span class="ok">(SU)</span>  LACP  Gig1/0/3<span class="ok">(P)</span> Gig1/0/4<span class="ok">(P)</span>
+3      Po3<span class="ok">(SU)</span>  LACP  Gig1/0/5<span class="ok">(P)</span> Gig1/0/6<span class="ok">(P)</span></pre>
+  </div>
+
+  <!-- 3. STP -->
+  <div class="section" id="stp">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2>Spanning Tree Protocol — Prevención de bucles<small>Evitar bucles de capa 2 en redes con enlaces redundantes</small></h2>
+    </div>
+
+    <p>En una red con enlaces redundantes, las tramas pueden entrar en un <strong>bucle infinito</strong>: el switch A reenvía al B, el B al C, el C devuelve al A, y así indefinidamente. Esto colapsa la red en segundos.</p>
+    <p><strong>STP</strong> resuelve el problema calculando qué puertos deben estar activos y cuáles bloqueados para eliminar ciclos, pero manteniendo la redundancia disponible si algo falla.</p>
+
+    <h3>Root Bridge y prioridad</h3>
+    <p>El <strong>Root Bridge</strong> es el switch central del árbol STP. Todos los demás calculan la mejor ruta hacia él. Se elige por <strong>prioridad</strong> — menor valor = mayor prioridad.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Prioridad</th><th>Rol</th><th>Dispositivo en nuestra red</th></tr></thead>
+        <tbody>
+          <tr><td><code>4096</code></td><td>Root Bridge</td><td>SW-CORE</td></tr>
+          <tr><td><code>32768</code></td><td>Valor por defecto</td><td>SW-ACCESS_00/01/02</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Estados y roles de puertos</h3>
+    <div class="two-col">
+      <div class="box">
+        <h4>Estados</h4>
+        <div class="table-wrap" style="border:none; margin:0">
+          <table style="font-size:13px">
+            <tbody>
+              <tr><td><span class="badge-ok">FWD</span></td><td>Forwarding — envía tráfico</td></tr>
+              <tr><td><span class="badge-err">BLK</span></td><td>Blocking — bloqueado</td></tr>
+              <tr><td><span class="badge-neu">LIS</span></td><td>Listening — transición</td></tr>
+              <tr><td><span class="badge-neu">LRN</span></td><td>Learning — aprende MACs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="box">
+        <h4>Roles</h4>
+        <div class="table-wrap" style="border:none; margin:0">
+          <table style="font-size:13px">
+            <tbody>
+              <tr><td><code>Desg</code></td><td>Designated — envía al segmento</td></tr>
+              <tr><td><code>Root</code></td><td>Raíz — mejor camino al root</td></tr>
+              <tr><td><code>Altn</code></td><td>Alternate — bloqueado (respaldo)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>Comando de diagnóstico</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show spanning-tree</span>
+<span class="cmd">show spanning-tree vlan 10</span></pre>
+
+    <pre data-label="Error — STP desactivado"><span class="err">No spanning tree instance exists.</span></pre>
+
+    <pre data-label="Correcto — SW-CORE como root bridge">VLAN0010
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    <span class="ok">4106</span>
+             Address     0060.5C9A.6A96
+             <span class="ok">This bridge is the root</span>
+
+  Bridge ID  Priority    4106  (priority 4096 sys-id-ext 10)
+
+Interface        Role Sts  Cost
+---------------- ---- ---  ----
+Po1              <span class="ok">Desg FWD</span>  3
+Po2              <span class="ok">Desg FWD</span>  3
+Po3              <span class="ok">Desg FWD</span>  3</pre>
+
+    <pre data-label="Correcto — SW-ACCESS viendo SW-CORE como root">VLAN0010
+  Root ID    Priority    4106
+             Address     0060.5C9A.6A96
+
+Interface        Role Sts  Cost
+---------------- ---- ---  ----
+Po1              <span class="ok">Root FWD</span>  3     <span class="cmt">← mejor camino al root bridge</span>
+Po2              <span class="err">Altn BLK</span>  3     <span class="cmt">← enlace redundante bloqueado</span>
+Gi3/1            <span class="ok">Desg FWD</span> 19     <span class="cmt">← puerto de host</span></pre>
+
+    <div class="callout info">
+      <span class="icon">ℹ️</span>
+      <p><strong>¿Por qué 4106 y no 4096?</strong> STP añade el número de VLAN a la prioridad (sys-id-ext). VLAN 10: 4096 + 10 = 4106. VLAN 20: 4096 + 20 = 4116. Es normal y correcto.</p>
+    </div>
+
+    <h3>Configuración</h3>
+    <pre data-label="SW-CORE — root bridge (priority 4096)">conf t
+spanning-tree mode pvst
+no spanning-tree vlan 10,20,30,40,99
+spanning-tree vlan 10,20,30,40,99
+spanning-tree vlan 10,20,30,40,99 priority <span class="val">4096</span>
+end
+write</pre>
+
+    <pre data-label="SW-ACCESS — switches de acceso (priority 32768)">conf t
+spanning-tree mode pvst
+no spanning-tree vlan 10,20,30,40,99
+spanning-tree vlan 10,20,30,40,99
+spanning-tree vlan 10,20,30,40,99 priority <span class="val">32768</span>
+end
+write</pre>
+
+    <div class="callout warning">
+      <span class="icon">⚠️</span>
+      <p><strong>¿Por qué la secuencia <code>no</code> → activar → priority?</strong> En Packet Tracer es necesario eliminar las instancias y recrearlas para que STP arranque con la prioridad correcta desde el principio. Si el switch no tiene las VLANs creadas, STP no creará instancias para ellas — crea siempre las VLANs antes de configurar STP.</p>
+    </div>
+  </div>
+
+  <!-- 4. VLANs -->
+  <div class="section" id="vlans">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>VLANs y Trunks — Segmentación de la red<small>Separar el tráfico por departamento y transportarlo entre switches</small></h2>
+    </div>
+
+    <div class="two-col">
+      <div class="box">
+        <h4>¿Qué es una VLAN?</h4>
+        <p style="font-size:13.5px; margin:0">Divide un switch físico en varios switches lógicos independientes. Los dispositivos de VLANs distintas no se pueden comunicar directamente — necesitan pasar por un switch L3.</p>
+      </div>
+      <div class="box">
+        <h4>¿Qué es un Trunk?</h4>
+        <p style="font-size:13.5px; margin:0">Enlace entre switches que transporta tráfico de <strong>múltiples VLANs</strong> simultáneamente. El estándar 802.1q añade una etiqueta a cada trama indicando su VLAN.</p>
+      </div>
+    </div>
+
+    <h3>Access vs Trunk</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>Uso</th><th>Etiquetado 802.1q</th></tr></thead>
+        <tbody>
+          <tr><td><code>access</code></td><td>Conectar hosts, impresoras, etc.</td><td>No (el host no sabe qué VLAN es)</td></tr>
+          <tr><td><code>trunk</code></td><td>Conectar switches entre sí</td><td>Sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Comandos de diagnóstico</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show vlan brief</span>
+<span class="cmd">show interfaces trunk</span></pre>
+
+    <pre data-label="Error — SW-ACCESS_00 sin VLANs">VLAN Name                             Status    Ports
+---- -------------------------------- --------- ----
+<span class="err">1    default</span>                          active    Gig1/1, Gig2/1, Gig3/1 ...
+<span class="cmt">← Solo VLAN 1. Faltan VLANs 10, 20, 30, 40, 99</span></pre>
+
+    <pre data-label="Error — Puerto en modo auto, solo VLAN 1">Port   Mode         Encapsulation  Status
+<span class="err">Gig5/1  auto</span>         n-802.1q       trunking
+
+Vlans allowed on trunk
+<span class="err">Gig5/1  1-1005</span>   <span class="cmt">← propaga todas las VLANs, no solo las necesarias</span></pre>
+
+    <pre data-label="Correcto — Puerto trunk configurado">Port   Mode  Encapsulation  Status
+<span class="ok">Po1     on</span>    802.1q         trunking
+
+Vlans allowed on trunk
+<span class="ok">Po1     10,20,30,40,99</span>
+
+Vlans in spanning tree forwarding state
+<span class="ok">Po1     10,20,30,40,99</span></pre>
+
+    <h3>Configuración</h3>
+    <pre data-label="Crear VLANs en un switch">conf t
+vlan 10
+ name OPS
+vlan 20
+ name ADM
+vlan 30
+ name SRV
+vlan 40
+ name IT
+vlan 99
+ name HSRP
+end</pre>
+
+    <pre data-label="Puerto trunk entre switches">conf t
+interface GigabitEthernet5/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,99
+end</pre>
+
+    <pre data-label="Puerto access para un host">conf t
+interface GigabitEthernet1/1
+ switchport mode access
+ switchport access vlan 20
+end</pre>
+
+    <h3>Mapa de puertos de host</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Switch</th><th>Puerto</th><th>Host</th><th>VLAN</th></tr></thead>
+        <tbody>
+          <tr><td>SW-ACCESS_00</td><td><code>Gig1/1</code></td><td>Adm_02</td><td><span class="badge-neu">20 ADM</span></td></tr>
+          <tr><td>SW-ACCESS_00</td><td><code>Gig3/1</code></td><td>IT_01</td><td><span class="badge-neu">40 IT</span></td></tr>
+          <tr><td>SW-ACCESS_01</td><td><code>Gig1/1</code></td><td>Adm_01</td><td><span class="badge-neu">20 ADM</span></td></tr>
+          <tr><td>SW-ACCESS_01</td><td><code>Gig5/1</code></td><td>SRV_02</td><td><span class="badge-neu">30 SRV</span></td></tr>
+          <tr><td>SW-ACCESS_02</td><td><code>Gig3/1</code></td><td>Ops_01</td><td><span class="badge-neu">10 OPS</span></td></tr>
+          <tr><td>SW-ACCESS_02</td><td><code>Gig5/1</code></td><td>SRV_01</td><td><span class="badge-neu">30 SRV</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 5. HSRP -->
+  <div class="section" id="hsrp">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>HSRP — Redundancia de gateway<small>Dos routers comparten una IP virtual para alta disponibilidad</small></h2>
+    </div>
+
+    <p>Los hosts configuran un único gateway. Si ese router cae, los hosts se quedan sin salida aunque haya otro router disponible. <strong>HSRP</strong> (Hot Standby Router Protocol) soluciona esto: dos routers comparten una <strong>IP virtual (VIP)</strong> y los hosts apuntan a ella. Si el Active cae, el Standby asume la VIP automáticamente.</p>
+
+    <div class="topology" style="font-size:12px; line-height:1.9">
+<span class="label">           Hosts → VIP 172.16.0.4</span>
+<span class="arrow">                      ↙         ↘</span>
+<span class="node">         RT-EXT_01</span>  <span class="label">(Active, prioridad 110)</span>
+<span class="node">         RT-EXT_02</span>  <span class="label">(Standby, prioridad 100)</span>
+    </div>
+
+    <h3>¿Cómo saber cuál debe ser la VIP?</h3>
+    <p>Mira la ruta por defecto de SW-CORE:</p>
+    <pre data-label="SW-CORE running-config">ip route 0.0.0.0 0.0.0.0 <span class="val">172.16.0.4</span>
+<span class="cmt">                           ↑ esa es la VIP HSRP</span></pre>
+
+    <h3>Comando de diagnóstico</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show standby brief</span></pre>
+
+    <pre data-label="Error — HSRP no configurado">Interface   Grp  Pri P State    Active          Standby         Virtual IP
+<span class="cmt">← tabla vacía, ningún grupo HSRP activo</span></pre>
+
+    <pre data-label="Correcto — RT-EXT_01">Interface   Grp  Pri P State    Active      Standby      Virtual IP
+<span class="ok">Gi1/0       1    110 P Active   local       172.16.0.2   172.16.0.4</span></pre>
+
+    <pre data-label="Correcto — RT-EXT_02">Interface   Grp  Pri P State    Active      Standby      Virtual IP
+<span class="ok">Gi2/0       1    100 P Standby  172.16.0.1  local        172.16.0.4</span></pre>
+
+    <h3>Configuración</h3>
+    <pre data-label="RT-EXT_01 — Active (prioridad más alta)">conf t
+interface GigabitEthernet1/0
+ standby 1 ip 172.16.0.4
+ standby 1 priority <span class="val">110</span>
+ standby 1 preempt
+end
+write</pre>
+
+    <pre data-label="RT-EXT_02 — Standby">conf t
+interface GigabitEthernet2/0
+ standby 1 ip 172.16.0.4
+ standby 1 priority <span class="val">100</span>
+ standby 1 preempt
+end
+write</pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>standby 1 ip 172.16.0.4</code></td><td>Define la VIP del grupo HSRP 1</td></tr>
+          <tr><td><code>standby 1 priority 110</code></td><td>Mayor prioridad = Active</td></tr>
+          <tr><td><code>standby 1 preempt</code></td><td>Recupera el rol Active automáticamente al volver</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <span class="icon">⚠️</span>
+      <p><strong>Puertos de SW-CORE hacia los routers deben ser access, no trunk.</strong> Los routers envían tramas sin etiqueta (untagged). Si el puerto es trunk con native VLAN 1, las tramas llegan a VLAN 1 en lugar de VLAN 99 y los routers no pueden comunicarse con SW-CORE.</p>
+    </div>
+
+    <pre data-label="SW-CORE — puertos hacia routers en access VLAN 99">conf t
+interface GigabitEthernet1/1/1
+ switchport mode access
+ switchport access vlan 99
+interface GigabitEthernet1/1/2
+ switchport mode access
+ switchport access vlan 99
+end</pre>
+  </div>
+
+  <!-- 6. SWITCH L3 -->
+  <div class="section" id="l3">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>Switch multicapa (L3) — Enrutamiento inter-VLAN<small>Enrutar tráfico entre VLANs sin necesidad de un router externo</small></h2>
+    </div>
+
+    <p>Un <strong>switch multicapa</strong> combina switch L2 y router L3 en el mismo dispositivo. Usa <strong>SVIs</strong> (Switched Virtual Interfaces) — interfaces virtuales por VLAN que actúan como el gateway de esa VLAN.</p>
+
+    <h3>Activar el enrutamiento</h3>
+    <pre data-label="SW-CORE">conf t
+ip routing
+end</pre>
+    <p>Sin <code>ip routing</code>, el switch L3 funciona como switch L2 puro y no enruta entre VLANs.</p>
+
+    <h3>Configurar SVIs (gateways de cada VLAN)</h3>
+    <pre data-label="SW-CORE — SVIs">conf t
+interface Vlan10
+ ip address 192.168.11.1 255.255.255.128    <span class="cmt">← gateway VLAN 10</span>
+interface Vlan20
+ ip address 192.168.11.129 255.255.255.192  <span class="cmt">← gateway VLAN 20</span>
+interface Vlan30
+ ip address 192.168.11.193 255.255.255.224  <span class="cmt">← gateway VLAN 30</span>
+interface Vlan40
+ ip address 192.168.11.225 255.255.255.240  <span class="cmt">← gateway VLAN 40</span>
+interface Vlan99
+ ip address 172.16.0.3 255.255.255.248      <span class="cmt">← SVI para infraestructura HSRP</span>
+end</pre>
+
+    <h3>Verificar la tabla de enrutamiento</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show ip route</span></pre>
+
+    <pre data-label="Resultado esperado — SW-CORE"><span class="ok">C    192.168.11.0/25 is directly connected, Vlan10</span>
+<span class="ok">C    192.168.11.128/26 is directly connected, Vlan20</span>
+<span class="ok">C    192.168.11.192/27 is directly connected, Vlan30</span>
+<span class="ok">C    192.168.11.224/28 is directly connected, Vlan40</span>
+<span class="ok">C    172.16.0.0/29 is directly connected, Vlan99</span>
+<span class="ok">S*   0.0.0.0/0 [1/0] via 172.16.0.4</span>   <span class="cmt">← ruta por defecto hacia VIP HSRP</span></pre>
+
+    <p><code>C</code> = ruta directamente conectada a través de una SVI. <code>S*</code> = ruta estática por defecto.</p>
+  </div>
+
+  <!-- 7. DHCP -->
+  <div class="section" id="dhcp">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2>DHCP — Asignación automática de IPs<small>Distribuir direcciones IP a los hosts sin configuración manual</small></h2>
+    </div>
+
+    <p>DHCP (Dynamic Host Configuration Protocol) asigna automáticamente una IP, máscara, gateway y DNS a los hosts cuando se conectan a la red.</p>
+
+    <h3>Cómo funciona</h3>
+    <ol class="steps">
+      <li>El host envía un broadcast: <em>"¿Hay algún servidor DHCP?"</em></li>
+      <li>El servidor responde: <em>"Te ofrezco la IP X con gateway Y"</em></li>
+      <li>El host acepta la oferta</li>
+      <li>El servidor confirma la asignación y la registra</li>
+    </ol>
+
+    <h3>Comandos de diagnóstico</h3>
+    <pre data-label="Diagnóstico"><span class="cmd">show ip dhcp binding</span>
+<span class="cmd">show ip dhcp pool</span></pre>
+
+    <pre data-label="Error — DHCP no configurado">IP address       Client-ID/Hardware address    Lease expiration    Type
+<span class="cmt">← tabla vacía, ninguna IP asignada por DHCP</span></pre>
+
+    <pre data-label="Correcto — IPs asignadas"><span class="ok">192.168.11.2</span>     0060.5C12.3456          --          Automatic
+<span class="ok">192.168.11.130</span>   0060.5C78.9ABC          --          Automatic
+<span class="ok">192.168.11.194</span>   0060.5C34.5678          --          Automatic</pre>
+
+    <h3>Configuración DHCP en SW-CORE</h3>
+    <pre data-label="SW-CORE — pools DHCP">conf t
+<span class="cmt">! Excluir IPs de los gateways (no asignar a hosts):</span>
+ip dhcp excluded-address 192.168.11.1
+ip dhcp excluded-address 192.168.11.129
+ip dhcp excluded-address 192.168.11.193
+ip dhcp excluded-address 192.168.11.225
+
+<span class="cmt">! Pool VLAN 10:</span>
+ip dhcp pool VLAN10_OPS
+ network 192.168.11.0 255.255.255.128
+ default-router 192.168.11.1
+
+<span class="cmt">! Pool VLAN 20:</span>
+ip dhcp pool VLAN20_ADM
+ network 192.168.11.128 255.255.255.192
+ default-router 192.168.11.129
+
+<span class="cmt">! Pool VLAN 30:</span>
+ip dhcp pool VLAN30_SRV
+ network 192.168.11.192 255.255.255.224
+ default-router 192.168.11.193
+
+<span class="cmt">! Pool VLAN 40:</span>
+ip dhcp pool VLAN40_IT
+ network 192.168.11.224 255.255.255.240
+ default-router 192.168.11.225
+end
+write</pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>ip dhcp excluded-address X</code></td><td>Reserva una IP — nunca se asignará a un host</td></tr>
+          <tr><td><code>ip dhcp pool NOMBRE</code></td><td>Crea un conjunto de IPs disponibles para asignar</td></tr>
+          <tr><td><code>network X.X.X.X máscara</code></td><td>Define el rango de IPs del pool</td></tr>
+          <tr><td><code>default-router X.X.X.X</code></td><td>Gateway que recibirán los hosts</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <span class="icon">ℹ️</span>
+      <p><strong>¿Por qué excluir los gateways?</strong> Si no se excluyen, el servidor podría asignar 192.168.11.1 a un host, causando un conflicto con la SVI de SW-CORE.</p>
+    </div>
+  </div>
+
+  <!-- 8. VERIFICACIÓN -->
+  <div class="section" id="verificacion">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2>Verificación final — Conectividad extremo a extremo<small>Confirmar que la red completa funciona correctamente</small></h2>
+    </div>
+
+    <h3>Verificar que los hosts reciben IP por DHCP</h3>
+    <p>En cada PC de Packet Tracer: <strong>Desktop → IP Configuration → DHCP</strong>. Espera hasta que aparezca una IP. También puedes verificarlo desde SW-CORE:</p>
+    <pre data-label="SW-CORE"><span class="cmd">show ip dhcp binding</span></pre>
+
+    <h3>Verificar conectividad inter-VLAN con ping</h3>
+    <pre data-label="Desde Ops_01 (VLAN 10)">ping 192.168.11.131</pre>
+
+    <pre data-label="Resultado esperado">Pinging 192.168.11.131 with 32 bytes of data:
+
+<span class="err">Request timed out.</span>          <span class="cmt">← primer paquete perdido por ARP (normal)</span>
+<span class="ok">Reply from 192.168.11.131: bytes=32 time&lt;1ms TTL=127</span>
+<span class="ok">Reply from 192.168.11.131: bytes=32 time&lt;1ms TTL=127</span>
+<span class="ok">Reply from 192.168.11.131: bytes=32 time&lt;1ms TTL=127</span></pre>
+
+    <div class="callout tip">
+      <span class="icon">✅</span>
+      <p><strong>El TTL confirma cuántos saltos hay.</strong> TTL=127 (128−1) significa exactamente un salto de enrutamiento — el tráfico ha pasado por SW-CORE para cambiar de VLAN. Si el TTL fuera 126, habría pasado por dos routers.</p>
+    </div>
+
+    <h3>Tabla de verificación completa</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Origen</th><th>VLAN</th><th>Destino</th><th>VLAN</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Ops_01 (192.168.11.2)</td><td>10</td><td>Adm_01 (192.168.11.131)</td><td>20</td><td><span class="badge-ok">OK TTL=127</span></td></tr>
+          <tr><td>Ops_01 (192.168.11.2)</td><td>10</td><td>SRV_02 (192.168.11.194)</td><td>30</td><td><span class="badge-ok">OK TTL=127</span></td></tr>
+          <tr><td>Adm_02 (192.168.11.130)</td><td>20</td><td>IT_01 (192.168.11.226)</td><td>40</td><td><span class="badge-ok">OK TTL=127</span></td></tr>
+          <tr><td>SRV_01 (192.168.11.195)</td><td>30</td><td>Adm_01 (192.168.11.131)</td><td>20</td><td><span class="badge-ok">OK TTL=127</span></td></tr>
+          <tr><td>IT_01 (192.168.11.226)</td><td>40</td><td>Ops_01 (192.168.11.2)</td><td>10</td><td><span class="badge-ok">OK TTL=127</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="section" id="resumen">
+    <div class="section-header">
+      <div class="section-num intro">REF</div>
+      <h2>Tablas de referencia rápida<small>Comandos, errores frecuentes y orden de configuración</small></h2>
+    </div>
+
+    <h3>Comandos de diagnóstico</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comando</th><th>Dónde ejecutarlo</th><th>Qué muestra</th></tr></thead>
+        <tbody>
+          <tr><td><code>show ip interface brief</code></td><td>Routers, SW-CORE</td><td>Estado de interfaces e IPs</td></tr>
+          <tr><td><code>show cdp neighbors</code></td><td>Cualquier dispositivo</td><td>Vecinos directamente conectados</td></tr>
+          <tr><td><code>show etherchannel summary</code></td><td>Switches</td><td>Estado de port-channels (SU/SD, P/I)</td></tr>
+          <tr><td><code>show spanning-tree vlan X</code></td><td>Switches</td><td>Root bridge, roles y estados de puertos</td></tr>
+          <tr><td><code>show vlan brief</code></td><td>Switches</td><td>VLANs existentes y puertos asignados</td></tr>
+          <tr><td><code>show interfaces trunk</code></td><td>Switches</td><td>Puertos trunk, VLANs permitidas y activas</td></tr>
+          <tr><td><code>show standby brief</code></td><td>Routers</td><td>Estado HSRP, Active/Standby, VIP</td></tr>
+          <tr><td><code>show ip dhcp binding</code></td><td>SW-CORE</td><td>IPs asignadas por DHCP</td></tr>
+          <tr><td><code>show ip route</code></td><td>Routers, SW-CORE</td><td>Tabla de enrutamiento</td></tr>
+          <tr><td><code>show running-config</code></td><td>Cualquier dispositivo</td><td>Configuración activa completa</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Errores frecuentes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Error</th><th>Síntoma</th><th>Cómo detectarlo</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td>STP desactivado</td><td>Bucles / broadcast storm</td><td><code>show spanning-tree</code> → "No instance exists"</td><td>Activar PVST y configurar root bridge</td></tr>
+          <tr><td>EtherChannel no negociado</td><td>Po en SD, puertos en (I)</td><td><code>show etherchannel summary</code></td><td>Configurar EtherChannel en el extremo que falta</td></tr>
+          <tr><td>VLANs no creadas</td><td>Puertos en VLAN 1</td><td><code>show vlan brief</code></td><td>Crear VLANs antes de STP</td></tr>
+          <tr><td>Trunk en modo auto</td><td>Solo propaga VLAN 1</td><td><code>show interfaces trunk</code></td><td><code>switchport mode trunk</code></td></tr>
+          <tr><td>Puerto de host en VLAN 1</td><td>Host sin conectividad</td><td><code>show vlan brief</code></td><td><code>switchport access vlan X</code></td></tr>
+          <tr><td>Puerto trunk hacia router</td><td>HSRP split-brain (dos Active)</td><td><code>show interfaces switchport</code></td><td>Cambiar a access VLAN 99</td></tr>
+          <tr><td>HSRP sin configurar</td><td>Tabla <code>show standby</code> vacía</td><td><code>show standby brief</code></td><td>Configurar grupo HSRP en ambos routers</td></tr>
+          <tr><td>DHCP sin configurar</td><td>Hosts con APIPA (169.254.x.x)</td><td><code>show ip dhcp binding</code> vacío</td><td>Configurar pools en SW-CORE</td></tr>
+          <tr><td>Falta <code>ip routing</code></td><td>SW-CORE no enruta entre VLANs</td><td><code>show ip route</code> sin rutas C</td><td><code>ip routing</code> en SW-CORE</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Orden recomendado de configuración</h3>
+    <ol class="steps">
+      <li><strong>Capa física</strong> — Interfaces up/up, IPs correctas en routers</li>
+      <li><strong>EtherChannel</strong> — Configurar LACP/PAgP en ambos extremos</li>
+      <li><strong>VLANs</strong> — Crear VLANs en todos los switches antes de STP</li>
+      <li><strong>STP</strong> — Activar PVST, SW-CORE root (4096), acceso (32768)</li>
+      <li><strong>Trunks y access</strong> — Puertos inter-switch trunk · puertos host access · puertos hacia routers access VLAN 99</li>
+      <li><strong>Enrutamiento inter-VLAN</strong> — <code>ip routing</code> + SVIs en SW-CORE</li>
+      <li><strong>HSRP</strong> — RT-EXT_01 priority 110 · RT-EXT_02 priority 100 · VIP de la ruta por defecto</li>
+      <li><strong>DHCP</strong> — Excluded-addresses + un pool por VLAN</li>
+      <li><strong>Verificación</strong> — EtherChannel SU · STP root bridge · HSRP Active/Standby · DHCP binding · ping TTL=127</li>
+    </ol>
+  </div>
+
+  <footer>
+    Guía práctica de diagnóstico de redes Cisco con Packet Tracer
+  </footer>
+
+</main>
+</body>
+</html>
